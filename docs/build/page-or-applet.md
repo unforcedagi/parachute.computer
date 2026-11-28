@@ -4,8 +4,10 @@ nav: "A page or an applet"
 summary: "Two ways to give someone a screen over their records: a live page in the chat (an artifact) or an applet in the Parachute app. How to choose, and the recipe for each."
 door: build
 order: 3.8
-checked: "parachute-core packages/vault/core/src/build-recipes.ts (the text an AI is given: the pages-and-applets skill and the docs tool's own copy), contracts/suites/door/skills.test.ts and applets.test.ts; runs of 2026-11-28 on a test vault: claude.ai (it loaded the skill, made an applet, changed it in a second chat, and built a live page) and Claude Code with Haiku and Sonnet (five asks; every applet passed the app's checker and ran in the Parachute app after Allow)"
+checked: "parachute-core pull request #180 (not in a release yet): packages/vault/core/src/build-recipes.ts (the text an AI is given: the pages-and-applets skill and the docs tool's own copy), core/src/applet-record.ts (the warning), contracts/suites/door/skills.test.ts and applets.test.ts; runs of 2026-11-28 on a test vault: claude.ai (it loaded the skill, made an applet, changed it in a second chat, and built a live page) and Claude Code with Haiku and Sonnet (five asks; every applet passed the app's checker and ran in the Parachute app after Allow)"
 ---
+
+*On a 0.8 server (Parachute Cloud today):* the tools are `create-note`, `update-note` and `query-notes` (`content` for `body`, `metadata` for `fields`), and there is no `pages-and-applets` skill or `applet_manifest` warning yet: give your AI this page.
 
 There are two ways to give someone a screen over their records. Both read and write the same records, so choosing one never locks them in.
 
@@ -18,7 +20,7 @@ There are two ways to give someone a screen over their records. Both read and wr
 | Runs | when opened | after the person taps **Allow** on its card in the app; a change asks again |
 | Recipe | [Live pages](/docs/use/claude-artifacts/) | [Make an applet](/docs/build/make-an-applet/) |
 
-Your AI is given this page's rule when it connects, as the `pages-and-applets` [skill](/docs/use/skills/) where its app reads skills, and through the `docs` tool everywhere else. You don't need to explain it.
+Parachute points your AI at this rule when it connects: as the `pages-and-applets` [skill](/docs/use/skills/) where its app reads skills, otherwise as a line naming this page for the `docs` tool.
 
 ## Choose
 
@@ -46,6 +48,4 @@ Only the screen is rebuilt; the records stay where they are. An AI offers it onc
 
 Ask in plain words ("in my Tasks applet, add a line to add a task"). Your AI needs a connection that can write. It finds the applet (`query-records { tag: "applet" }`), reads its code, changes it with `update-record`, and tells you what changed. The Parachute app shows the applet's card again before the new version runs: changed code, or a new ask, always needs your **Allow**. An AI can't allow it for you.
 
-If a write leaves the record in a shape the app can't run (no `tsx` extension, a manifest missing `contract`, `id` or `name`, a key the app doesn't know, an `access` it can't read), the reply carries a warning, `applet_manifest`, that says what is wrong. The commonest cause: `fields` merge one level deep, so a change to one key of `fields.applet` replaces all of it. Send the whole manifest.
-
-How applets open inside Claude itself (as tiles) is separate, and still settling; this page is about the Parachute app.
+If a write leaves the record in a shape the app can't run, the reply carries a warning, `applet_manifest`, that says what is wrong: for example an extension that isn't `tsx` (or `jsx`, `html`), an empty body, a manifest (`fields.applet`) missing `contract`, `id` or `name`, a key in the manifest the app doesn't know, or an `access` it can't read. The commonest cause: `fields` merge one level deep, so a change to one key of `fields.applet` replaces all of it. Send the whole manifest.
