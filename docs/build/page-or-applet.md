@@ -46,6 +46,6 @@ Only the screen is rebuilt; the records stay where they are. An AI offers it onc
 
 Ask in plain words ("in my Tasks applet, add a line to add a task"). Your AI needs a connection that can write. It finds the applet (`query-records { tag: "applet" }`), reads its code, changes it with `update-record`, and tells you what changed. The Parachute app shows the applet's card again before the new version runs: changed code, or a new ask, always needs your **Allow**. An AI can't allow it for you.
 
-If a write leaves the record in a shape the app can't run (no `tsx` extension, a manifest missing `contract`, `id`, `name` or `access`, a key the app doesn't know), the reply carries a warning, `applet_manifest`, that says what is wrong. The commonest cause: `fields` merge one level deep, so a change to one key of `fields.applet` replaces all of it. Send the whole manifest.
+If a write leaves the record in a shape the app can't run (no `tsx` extension, a manifest missing `contract`, `id` or `name`, a key the app doesn't know, an `access` it can't read), the reply carries a warning, `applet_manifest`, that says what is wrong. The commonest cause: `fields` merge one level deep, so a change to one key of `fields.applet` replaces all of it. Send the whole manifest.
 
 How applets open inside Claude itself (as tiles) is separate, and still settling; this page is about the Parachute app.
