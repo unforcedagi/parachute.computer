@@ -298,7 +298,7 @@ A page in Claude isn't told when a record changes somewhere else: another chat, 
 | Refresh | Reads again at once. |
 | Reloading | The last rows show almost at once, fresh ones within a second (measured on one reload). |
 
-So a live page does three things by default, and the template and the `live-page` skill do them:
+So a live page does three things by default, and the template and the `pages-and-applets` skill's live-page recipe do them:
 
 1. read when it opens, and again after its own edits (`invalidate`);
 2. say how old its rows are ("Updated 4:12 pm", "Updated 2 min ago"), and say "Couldn't refresh" beside that when a read fails, keeping the rows;
@@ -324,4 +324,4 @@ There is no way to push a change into a page: an artifact can only call tools. T
 - **Parachute can tell an artifact called, not which one.**
 - **Phones:** Anthropic lists the web and desktop apps; it doesn't say whether phones run artifact connector calls.
 
-The same recipe, for an AI that supports skills, is the [`live-page` skill](/docs/use/skills/).
+The same recipe, for an AI that supports skills, is `live-page.md` in the [`pages-and-applets` skill](/docs/use/skills/). Want it in the Parachute app instead of the chat? [A page or an applet](/docs/build/page-or-applet/).
