@@ -26,16 +26,16 @@
   --text: #27221d;
   --muted: #6b6459;
   --line: #e6ddcc;
-  --accent: #2f5470;                 /* the sky's ink: links, focus, ticks */
+  --accent: #36627d;                 /* the sky's ink: links, focus, ticks */
   --primary: #bf4a2a;                /* coral: the one thing to do next, and the one big line's second half */
   --on-primary: #ffffff;
-  --danger: #9a3324;
+  --danger: #a3341f;
   --sky-top: #d9e9f2; --sky-mid: #edf4f6;   /* the sky at the head of every page; it meets the paper (--bg) */
   --ground: #f2ede2;                 /* where the page lands: the footer */
   --canopy: #d9562f;                 /* the parachute itself: the mark, the favicon */
   --canopy-ink: var(--primary);      /* the same, dark enough to read as type */
   --load: #e8b53a;
-  --tint: color-mix(in srgb, var(--text) 6%, transparent);
+  --tint: color-mix(in srgb, var(--text) 5%, transparent);
   --ink-panel: var(--accent);        /* what you say on the homepage's stage: the sky's ink */
   --ink-panel-text: #ffffff;
   --ink-panel-edge: transparent;
@@ -100,9 +100,10 @@
 }
 
 /* ---------- the page ---------- */
-html { background: var(--bg); -webkit-text-size-adjust: 100%; }
-/* the sky at the head of every page comes down to the paper, as at the head of a place in the app */
-body { margin: 0; background: linear-gradient(to bottom, var(--sky-top), var(--sky-mid) 45%, var(--bg)) 0 0 / 100% 30rem no-repeat var(--bg); color: var(--text); font: 400 var(--fs-body)/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+/* the sky at the head of every page comes down to the paper, as at the head of a place in the app; the page is at
+   least a screen tall, so the ground (the footer) is always at the bottom */
+body { min-height: 100dvh; display: flex; flex-direction: column; margin: 0; background: linear-gradient(to bottom, var(--sky-top), var(--sky-mid) 45%, var(--bg)) 0 0 / 100% 30rem no-repeat var(--bg); color: var(--text); font: 400 var(--fs-body)/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 body::before { content: none; }
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 @media (hover: hover) and (pointer: fine) { a:hover { color: var(--link-hover); } }
@@ -111,6 +112,7 @@ a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset:
 code, pre, kbd { font-variant-ligatures: none; }
 .skip { position: absolute; left: -999px; top: .5rem; z-index: 20; background: var(--text); color: var(--bg); padding: .5rem .8rem; border-radius: 6px; }
 .skip:focus { left: .5rem; }
+#page-start { flex: 1; }
 #page-start:focus { outline: none; }   /* where Skip lands: the page itself, not a ring around it */
 
 /* the mark */
@@ -291,7 +293,7 @@ main pre code, .doc pre code { display: block; background: none; padding: 0; bor
 @media (max-width: 860px) {
   .docs { display: block; padding-top: 0; }
   .doc h2, .doc h3 { scroll-margin-top: 7.5rem; }
-  .toc { --fold: 1; position: sticky; top: calc(3.75rem + 1px); z-index: 5; max-height: none; overflow: visible; margin: 0 calc(-1 * var(--gutter)) 1.8rem; padding: 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .toc { --fold: 1; position: sticky; top: calc(3.75rem + 1px); z-index: 5; max-height: none; overflow: visible; margin: 0 calc(-1 * var(--gutter)) 1.8rem; padding: 0; background: var(--sky-top); border-bottom: 1px solid color-mix(in srgb, var(--accent) 14%, transparent); }
   .toc summary { padding: 0 var(--gutter); }
   .toc .toc-body { max-height: 60vh; overflow: auto; overscroll-behavior: contain; padding: .4rem var(--gutter) 1.2rem; }
   .toc details[open] .toc-body { animation: rise var(--t-state) var(--ease-out); }
@@ -372,7 +374,7 @@ main.contents { max-width: var(--wide); margin: 0 auto; padding: 3rem var(--gutt
 main.home { max-width: none; padding: 0; }
 .home-hero { max-width: var(--wide); margin: 0 auto; padding: clamp(1.2rem, 3.2vw, 2.6rem) var(--gutter) 2.5rem; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
 .home-hero .say { padding-top: clamp(0rem, 2vw, 1.6rem); }
-.home-hero h1 { margin: 0; font: 600 clamp(3.1rem, 8.2vw, 6.6rem)/.94 var(--display); letter-spacing: -.03em; font-variation-settings: "opsz" 144; text-wrap: balance; }
+.home-hero h1 { margin: 0; font: 600 clamp(3.1rem, 8.2vw, 6.6rem)/.94 var(--display); letter-spacing: -.03em; text-wrap: balance; }
 .home-hero h1 em { display: block; font-style: normal; color: var(--primary); }
 .home-hero .lede { max-width: 27rem; margin: 1.3rem 0 0; font: 400 1.22rem/1.5 var(--serif); color: var(--text); text-wrap: pretty; }
 .home-hero .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; margin: 1.5rem 0 0; }
@@ -457,13 +459,14 @@ main.home { max-width: none; padding: 0; }
 .see-loop { cursor: pointer; }
 /* each screen sits in a plain frame: the app's card corners and shadow, nothing drawn on */
 .shot { border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--lift); overflow: hidden; }
+.shot:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }   /* the frame clips the recording's own ring */
 .see-grid img, .see-grid video { display: block; width: 100%; height: auto; background: #faf7f0; }
 .see-grid figcaption { margin: .6rem 0 0; font: 400 var(--fs-small)/1.45 var(--sans); color: var(--muted); }
 .see-grid figcaption b { color: var(--text); font: 600 var(--fs-read)/1.3 var(--display); margin-right: .25rem; }
 .see-grid figcaption a, .see-note a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 .see-note { margin: 1.3rem 0 0; font: 400 var(--fs-small)/1.5 var(--sans); color: var(--muted); }
 
-/* start: three steps in a row, a numeral in the canopy's colour over each */
+/* start: three steps in a row, a coral numeral over each */
 
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.2rem, 3vw, 2.4rem); counter-reset: step; border-top: 1px solid var(--line); }
 .steps li { counter-increment: step; padding-top: 1rem; }
@@ -508,7 +511,7 @@ main:not(.home):not(.contents):not(.docs):not(.pi-page) > * { max-width: 48rem; 
 main :not(pre):not(.code-inline) > code { overflow-wrap: anywhere; }
 .hero, .post-header, .roadmap-header { text-align: left; margin-bottom: 2.6rem; padding-bottom: 1.8rem; border-bottom: 1px solid var(--line); }
 .hero .epigraph { margin-left: 0; }
-.hero h1, .post-header h1, .roadmap-header h1 { margin: 0 0 .8rem; font: 400 var(--fs-title)/1.05 var(--serif); letter-spacing: -.025em; color: var(--text); font-variation-settings: "opsz" 72; }
+.hero h1, .post-header h1, .roadmap-header h1 { margin: 0 0 .8rem; font: 600 var(--fs-title)/1.05 var(--display); letter-spacing: -.02em; color: var(--text); }
 .tagline, .post-header .post-subtitle, .roadmap-header .dates { margin: 0; font: italic 400 var(--fs-lead)/1.5 var(--serif); color: var(--muted); }
 .post-header .post-meta, .roadmap-header .subscribe-line { margin: .8rem 0 0; font: var(--fs-label)/1.4 var(--sans); color: var(--muted); }
 .section h2 { margin-top: 2.8rem; font-weight: 500; font-size: var(--fs-head); letter-spacing: -.012em; }
