@@ -56,7 +56,7 @@ this file only carries what the repo can't tell you.
   `checked:` line may name the version it was checked against: that is a dated record of
   a check, not a claim about today.
 - **The look is `assets/site.css`**: the app's palette and motion tokens under the app's names, one type scale
-  (`--fs-*`), and two open faces served from `assets/fonts/` (SIL OFL, licences beside them). `style.css` is the
+  (`--fs-*`), and three open faces served from `assets/fonts/` (SIL OFL, licences beside them). `style.css` is the
   older pages' layer underneath it. The parachute itself is orange (`--canopy`: the mark, the favicon, the one warm
   thing on a page). Since the 11-29 polish the values are the app's Paper look: paper `#fbf8f1`, white cards, the
   sky's ink for links and ticks (`--accent`), coral for the one action and the big line's second half (`--primary`),
