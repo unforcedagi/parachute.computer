@@ -219,6 +219,9 @@ for (const width of [320, 390, 1280]) {
       await page.locator(".see-loop").scrollIntoViewIfNeeded();
       await page.waitForTimeout(600);
       expect(await page.locator(".see-loop").evaluate((v) => v.paused && v.currentTime === 0), "the recording played with reduce-motion on");
+      // but a press is the reader asking for it: then it plays
+      await page.locator(".see-loop").click();
+      await page.waitForFunction(() => { const v = document.querySelector(".see-loop"); return !v.paused && v.currentTime > 0.2; }, null, { timeout: 8000 });
     }
     const hrefs = await page.locator(".home-start .steps a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     for (const h of ["https://my.parachute.computer", "/docs/run/self-host/", "/docs/use/connect-your-ai/", "/docs/use/start/"])

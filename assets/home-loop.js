@@ -101,10 +101,11 @@
   // The applet's recording, further down: it plays while it is on screen, and never when motion isn't welcome.
   // A press (or Enter or Space) pauses it, and starts it again.
   var clip = document.querySelector(".see-loop"), clipSeen = false, clipHeld = false;
-  function clipFit() { if (clipSeen && !clipHeld && !still.matches && !document.hidden) { var p = clip.play(); if (p) p.catch(function () {}); } else clip.pause(); }
+  // With reduce-motion it stays still until pressed: a press is the reader asking for it.
+  function clipFit() { if (clipSeen && !document.hidden && (still.matches ? clipHeld : !clipHeld)) { var p = clip.play(); if (p) p.catch(function () {}); } else clip.pause(); }
   if (clip) {
     new IntersectionObserver(function (e) { clipSeen = e[e.length - 1].isIntersecting; clipFit(); }, { threshold: 0.4 }).observe(clip);
-    still.addEventListener("change", clipFit);
+    still.addEventListener("change", function () { clipHeld = false; clipFit(); });
     document.addEventListener("visibilitychange", clipFit);
     var hold = function () { clipHeld = !clipHeld; clipFit(); };
     clip.addEventListener("click", hold);
