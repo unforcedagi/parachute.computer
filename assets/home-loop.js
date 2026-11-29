@@ -97,4 +97,13 @@
   }, { threshold: 0.35 }).observe(stage);
   pause.hidden = still.matches;
   stage.classList.add("is-live");   // the names do something now
+
+  // The applet's recording, further down: it plays while it is on screen, and never when motion isn't welcome.
+  var clip = document.querySelector(".see-loop"), clipSeen = false;
+  function clipFit() { if (clipSeen && !still.matches && !document.hidden) { var p = clip.play(); if (p) p.catch(function () {}); } else clip.pause(); }
+  if (clip) {
+    new IntersectionObserver(function (e) { clipSeen = e[e.length - 1].isIntersecting; clipFit(); }, { threshold: 0.4 }).observe(clip);
+    still.addEventListener("change", clipFit);
+    document.addEventListener("visibilitychange", clipFit);
+  }
 })();

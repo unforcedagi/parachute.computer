@@ -15,7 +15,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 const SITE = "_site";
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".mp4": "video/mp4", ".png": "image/png", ".woff2": "font/woff2", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8" };
 const server = http.createServer((req, res) => {
   let p = path.join(SITE, decodeURIComponent(new URL(req.url, "http://x").pathname));
   if (!path.resolve(p).startsWith(path.resolve(SITE))) { res.writeHead(403).end(); return; }
@@ -199,17 +199,23 @@ await check("docs: All N pages lists every page of its door", async () => {
 for (const width of [320, 390, 1280]) {
   await check(`home at ${width}: the three real screens load and fit, and the three steps lead where they say`, async () => {
     const { page, close } = await open("/", { viewport: { width, height: 800 }, reducedMotion: "reduce" });
-    const imgs = page.locator(".home-see img");
-    expect(await imgs.count() === 3, "the app, an applet and a live page aren't all shown");
+    const shots = page.locator(".home-see img, .home-see video");
+    expect(await shots.count() === 3, "the app, an applet and a live page aren't all shown");
     for (let i = 0; i < 3; i++) {
-      await imgs.nth(i).scrollIntoViewIfNeeded();
-      await page.waitForFunction((n) => { const im = document.querySelectorAll(".home-see img")[n]; return im.complete && im.naturalWidth > 0; }, i, { timeout: 5000 });
-      const box = await imgs.nth(i).boundingBox();
+      await shots.nth(i).scrollIntoViewIfNeeded();
+      // a picture has loaded; the recording shows its first frame (its poster) until it plays
+      await page.waitForFunction((n) => { const el = document.querySelectorAll(".home-see img, .home-see video")[n]; return el.tagName === "VIDEO" ? !!el.poster : el.complete && el.naturalWidth > 0; }, i, { timeout: 5000 });
+      const box = await shots.nth(i).boundingBox();
       expect(box.x >= 0 && box.x + box.width <= width, `screen ${i + 1} runs off the page`);
       expect(box.width >= Math.min(width, 280) - 40, `screen ${i + 1} is only ${Math.round(box.width)}px wide: too small to read`);
     }
+    const poster = await page.request.get(U + await page.locator(".see-loop").getAttribute("poster"));
+    expect(poster.ok(), "the recording's first frame is missing");
+    // with reduce-motion the applet's recording stays on its first frame
+    await page.waitForTimeout(600);
+    expect(await page.locator(".see-loop").evaluate((v) => v.paused && v.currentTime === 0), "the recording played with reduce-motion on");
     // a phone gets the app as it looks on a phone
-    const src = await imgs.first().evaluate((im) => im.currentSrc);
+    const src = await page.locator(".home-see img").first().evaluate((im) => im.currentSrc);
     expect(src.includes("app-vault-phone") === (width <= 720), `at ${width} the app's screen is ${src.split("/").pop()}`);
     const hrefs = await page.locator(".home-start .steps a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     for (const h of ["https://my.parachute.computer", "/docs/run/self-host/", "/docs/use/connect-your-ai/", "/docs/use/start/"])
@@ -217,6 +223,16 @@ for (const width of [320, 390, 1280]) {
     await close();
   });
 }
+
+await check("home: the applet's recording plays once it is on screen", async () => {
+  const { page, errors, close } = await open("/");
+  const clip = page.locator(".see-loop");
+  expect(await clip.evaluate((v) => v.paused), "the recording plays before anyone has scrolled to it");
+  await clip.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => { const v = document.querySelector(".see-loop"); return !v.paused && v.currentTime > 0.3; }, null, { timeout: 8000 });
+  expect(!errors.length, errors[0]);
+  await close();
+});
 
 // ---- widths ----
 for (const width of [320, 390, 1280]) for (const url of ["/", "/docs/", "/docs/use/start/", CONNECT]) {

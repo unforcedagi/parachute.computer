@@ -6,7 +6,7 @@ description: "A vault of your own that Claude, ChatGPT or a local model reads an
 mdTwin: /llms.txt
 ---
 {# The homepage shows the product instead of describing it: one sentence and a small stage where three AIs take
-   turns over one vault (assets/home-loop.js), then three real screens (the app, an applet, a live page), then the
+   turns over one vault (assets/home-loop.js), then three real screens (the app, an applet being used, a live page), then the
    three steps to start. Depth is one click away, never on this page: `npm run check` holds it to a word budget. #}
 <main class="home">
     <section class="home-hero">
@@ -60,18 +60,21 @@ mdTwin: /llms.txt
         <div class="see-grid">
             <figure class="see-app">
                 <picture>
-                    <source media="(max-width: 720px)" srcset="/assets/shots/app-vault-phone.webp" width="390" height="600">
-                    <img src="/assets/shots/app-vault.webp" width="1200" height="1137" loading="lazy" alt="The Parachute app in a browser: a vault's notes, newest first (Market list, Rain gauge, Seed order…), with search and New note">
+                    <source media="(max-width: 720px)" srcset="/assets/shots/app-vault-phone.webp" width="390" height="630">
+                    <img src="/assets/shots/app-vault.webp" width="1200" height="1102" loading="lazy" alt="The Parachute app in a browser: a vault called home, its notes newest first, 'Seed library box' open to read, with search and New note">
                 </picture>
                 <figcaption><b>Your vault, in your browser.</b> The Parachute app, on Parachute Cloud.</figcaption>
             </figure>
             <figure>
-                <img src="/assets/shots/app-applet-tasks.webp" width="900" height="580" loading="lazy" alt="A Tasks applet in the Parachute app: a line to add a task, and five open tasks, each with a circle to tick">
+                {# a short recording of the real app: a task is ticked and moves to Done. It plays only on screen and when motion is welcome (home-loop.js); otherwise its first frame shows. #}
+                <video class="see-loop" muted loop playsinline preload="none" poster="/assets/shots/app-applet-tick.webp" width="900" height="556" aria-label="A Tasks applet in the Parachute app: five open tasks; 'Ask Maya about hosting the seed box' is ticked and moves to Done">
+                    <source src="/assets/shots/app-applet-tick.mp4" type="video/mp4">
+                </video>
                 <figcaption><b>Applets.</b> Small apps your AI builds into your app. <a href="/docs/build/page-or-applet/">How</a></figcaption>
             </figure>
             <figure>
-                <img src="/assets/shots/chat-live-page.webp" width="900" height="563" loading="lazy" alt="The same five tasks as a live page beside a chat in claude.ai, each with a circle to tick, and Refresh">
-                <figcaption><b>Live pages.</b> The same tasks, as a page beside your chat. <a href="/docs/use/claude-artifacts/">How</a></figcaption>
+                <img src="/assets/shots/chat-live-page.webp" width="900" height="563" loading="lazy" alt="A live page of open tasks beside a chat in claude.ai, each task with a circle to tick, and Refresh">
+                <figcaption><b>Live pages.</b> Or a page beside your chat, reading your vault. <a href="/docs/use/claude-artifacts/">How</a></figcaption>
             </figure>
         </div>
         <p class="see-note">Real screens, made-up notes. Your AI knows how: Parachute gives it <a href="/docs/use/skills/">skills</a>, and <a href="/docs/#for-your-ai">docs for its version</a>.</p>
