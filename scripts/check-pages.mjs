@@ -4,6 +4,8 @@
 //   jumps to its scene, Pause holds it, and with reduce-motion nothing plays but every scene can still be seen;
 // - Connect your AI is one flow with no tabs; its notes for some apps open by a tap and by a link to them (the
 //   homepage's included), and say how far each app is tested;
+// - the homepage's three real screens (the app, an applet, a live page) load and fit at each width, a phone gets the
+//   app's phone screen, and Start's three steps link to Cloud sign-up, self-host, Connect your AI and the guide;
 // - the docs page's "All N pages" lists every page of its door;
 // - none of these pages scrolls sideways, at 320, 390 or 1280 wide, and the way in stays on screen.
 // CHROMIUM_PATH=/usr/bin/chromium uses a browser already on the machine instead of Playwright's own.
@@ -193,6 +195,29 @@ await check("docs: All N pages lists every page of its door", async () => {
   await close();
 });
 
+// ---- the homepage's real screens and its three steps ----
+for (const width of [320, 390, 1280]) {
+  await check(`home at ${width}: the three real screens load and fit, and the three steps lead where they say`, async () => {
+    const { page, close } = await open("/", { viewport: { width, height: 800 }, reducedMotion: "reduce" });
+    const imgs = page.locator(".home-see img");
+    expect(await imgs.count() === 3, "the app, an applet and a live page aren't all shown");
+    for (let i = 0; i < 3; i++) {
+      await imgs.nth(i).scrollIntoViewIfNeeded();
+      await page.waitForFunction((n) => { const im = document.querySelectorAll(".home-see img")[n]; return im.complete && im.naturalWidth > 0; }, i, { timeout: 5000 });
+      const box = await imgs.nth(i).boundingBox();
+      expect(box.x >= 0 && box.x + box.width <= width, `screen ${i + 1} runs off the page`);
+      expect(box.width >= Math.min(width, 280) - 40, `screen ${i + 1} is only ${Math.round(box.width)}px wide: too small to read`);
+    }
+    // a phone gets the app as it looks on a phone
+    const src = await imgs.first().evaluate((im) => im.currentSrc);
+    expect(src.includes("app-vault-phone") === (width <= 720), `at ${width} the app's screen is ${src.split("/").pop()}`);
+    const hrefs = await page.locator(".home-start .steps a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    for (const h of ["https://my.parachute.computer", "/docs/run/self-host/", "/docs/use/connect-your-ai/", "/docs/use/start/"])
+      expect(hrefs.includes(h), `Start has no link to ${h}`);
+    await close();
+  });
+}
+
 // ---- widths ----
 for (const width of [320, 390, 1280]) for (const url of ["/", "/docs/", "/docs/use/start/", CONNECT]) {
   await check(`${url} at ${width}: nothing scrolls sideways, the way in is on screen`, async () => {
@@ -214,4 +239,4 @@ if (fails.length) {
   console.log(`${fails.length} failed, ${passed} passed`);
   process.exit(1);
 }
-console.log(`PASS: ${passed} checks in a browser (the stage, Connect your AI, the docs page, three widths)`);
+console.log(`PASS: ${passed} checks in a browser (the stage, the real screens and Start, Connect your AI, the docs page, three widths)`);
