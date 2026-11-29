@@ -16,7 +16,7 @@ tell one, the others know. Three steps on **Parachute Cloud**, where we run the 
 1. Go to **[my.parachute.computer](https://my.parachute.computer)** and press **Sign in**. Type your email and press
    **Email me a sign-in link**.
 2. Open the email (*Welcome to Parachute*) and press **Create my account & sign in**, or type its 6-digit code. The
-   link works once, for 10 minutes. No password. Press **Allow** when Parachute asks.
+   link works once, for 10 minutes. No password. Press **Allow** each time Parachute asks.
 3. **Your first vault**: give it a short name in lowercase, like `field-notes` or `home`, and press **Make my vault**.
    Your notes open, in the browser.
 

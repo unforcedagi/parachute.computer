@@ -199,24 +199,27 @@ await check("docs: All N pages lists every page of its door", async () => {
 for (const width of [320, 390, 1280]) {
   await check(`home at ${width}: the three real screens load and fit, and the three steps lead where they say`, async () => {
     const { page, close } = await open("/", { viewport: { width, height: 800 }, reducedMotion: "reduce" });
-    const shots = page.locator(".home-see img, .home-see video");
+    const shots = page.locator(".home-see img:visible, .home-see video:visible");
     expect(await shots.count() === 3, "the app, an applet and a live page aren't all shown");
     for (let i = 0; i < 3; i++) {
       await shots.nth(i).scrollIntoViewIfNeeded();
-      // a picture has loaded; the recording shows its first frame (its poster) until it plays
-      await page.waitForFunction((n) => { const el = document.querySelectorAll(".home-see img, .home-see video")[n]; return el.tagName === "VIDEO" ? !!el.poster : el.complete && el.naturalWidth > 0; }, i, { timeout: 5000 });
+      // a picture has loaded; the recording shows its first frame until it plays (that frame is fetched below)
+      await shots.nth(i).evaluate((el) => el.tagName === "VIDEO" || (el.complete && el.naturalWidth > 0) || new Promise((ok, no) => { el.onload = ok; el.onerror = () => no(new Error(el.currentSrc + " didn't load")); }));
       const box = await shots.nth(i).boundingBox();
       expect(box.x >= 0 && box.x + box.width <= width, `screen ${i + 1} runs off the page`);
       expect(box.width >= Math.min(width, 280) - 40, `screen ${i + 1} is only ${Math.round(box.width)}px wide: too small to read`);
     }
     const poster = await page.request.get(U + await page.locator(".see-loop").getAttribute("poster"));
     expect(poster.ok(), "the recording's first frame is missing");
-    // with reduce-motion the applet's recording stays on its first frame
-    await page.waitForTimeout(600);
-    expect(await page.locator(".see-loop").evaluate((v) => v.paused && v.currentTime === 0), "the recording played with reduce-motion on");
-    // a phone gets the app as it looks on a phone
-    const src = await page.locator(".home-see img").first().evaluate((im) => im.currentSrc);
-    expect(src.includes("app-vault-phone") === (width <= 720), `at ${width} the app's screen is ${src.split("/").pop()}`);
+    // a phone gets phone-size screens (the applet as a still); wider, the applet is its recording, still with reduce-motion
+    const names = await shots.evaluateAll((els) => els.map((el) => (el.poster || el.currentSrc).split("/").pop()));
+    const want = width <= 720 ? ["app-vault-phone.webp", "app-applet-phone.webp", "chat-live-page-phone.webp"] : ["app-vault.webp", "app-applet-tick.webp", "chat-live-page.webp"];
+    expect(String(names) === String(want), `at ${width} the screens are ${names}`);
+    if (width > 720) {
+      await page.locator(".see-loop").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(600);
+      expect(await page.locator(".see-loop").evaluate((v) => v.paused && v.currentTime === 0), "the recording played with reduce-motion on");
+    }
     const hrefs = await page.locator(".home-start .steps a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     for (const h of ["https://my.parachute.computer", "/docs/run/self-host/", "/docs/use/connect-your-ai/", "/docs/use/start/"])
       expect(hrefs.includes(h), `Start has no link to ${h}`);
@@ -224,12 +227,20 @@ for (const width of [320, 390, 1280]) {
   });
 }
 
-await check("home: the applet's recording plays once it is on screen", async () => {
+await check("home: the applet's recording plays once it is on screen, and a press pauses it", async () => {
   const { page, errors, close } = await open("/");
   const clip = page.locator(".see-loop");
   expect(await clip.evaluate((v) => v.paused), "the recording plays before anyone has scrolled to it");
   await clip.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => { const v = document.querySelector(".see-loop"); return !v.paused && v.currentTime > 0.3; }, null, { timeout: 8000 });
+  // a press holds it, from the keyboard too, and the next press lets it go on
+  await clip.focus();
+  await page.keyboard.press("Enter");
+  const held = await clip.evaluate((v) => v.currentTime);
+  await page.waitForTimeout(700);
+  expect(await clip.evaluate((v, at) => v.paused && Math.abs(v.currentTime - at) < 0.05, held), "Enter didn't pause the recording");
+  await clip.click();
+  await page.waitForFunction(() => !document.querySelector(".see-loop").paused, null, { timeout: 3000 });
   expect(!errors.length, errors[0]);
   await close();
 });

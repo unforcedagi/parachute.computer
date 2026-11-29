@@ -99,11 +99,15 @@
   stage.classList.add("is-live");   // the names do something now
 
   // The applet's recording, further down: it plays while it is on screen, and never when motion isn't welcome.
-  var clip = document.querySelector(".see-loop"), clipSeen = false;
-  function clipFit() { if (clipSeen && !still.matches && !document.hidden) { var p = clip.play(); if (p) p.catch(function () {}); } else clip.pause(); }
+  // A press (or Enter or Space) pauses it, and starts it again.
+  var clip = document.querySelector(".see-loop"), clipSeen = false, clipHeld = false;
+  function clipFit() { if (clipSeen && !clipHeld && !still.matches && !document.hidden) { var p = clip.play(); if (p) p.catch(function () {}); } else clip.pause(); }
   if (clip) {
     new IntersectionObserver(function (e) { clipSeen = e[e.length - 1].isIntersecting; clipFit(); }, { threshold: 0.4 }).observe(clip);
     still.addEventListener("change", clipFit);
     document.addEventListener("visibilitychange", clipFit);
+    var hold = function () { clipHeld = !clipHeld; clipFit(); };
+    clip.addEventListener("click", hold);
+    clip.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hold(); } });
   }
 })();
