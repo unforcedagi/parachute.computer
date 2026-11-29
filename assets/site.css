@@ -453,6 +453,7 @@ main.home { max-width: none; padding: 0; }
 .steps li::before { content: counter(step); display: block; font: italic 420 2.6rem/1 var(--serif); color: var(--canopy-ink); }
 .steps h3 { margin: .5rem 0 .25rem; font: 500 1.5rem/1.2 var(--serif); letter-spacing: -.01em; }
 .steps p { margin: 0; font: 400 var(--fs-read)/1.5 var(--serif); color: var(--muted); }
+.steps code { font-size: .86em; white-space: nowrap; }
 .steps a { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .2em; }
 
 /* the first arrival: the sentence, then the stage, a step apart. Once, on load; only opacity and transform move. */
@@ -464,7 +465,7 @@ main.home { max-width: none; padding: 0; }
   .home-hero h1 { font-size: clamp(3.1rem, 15.5vw, 4.6rem); }
   .home-hero .lede { margin-top: 1rem; font-size: 1.12rem; }
   .home-hero .hero-actions { margin-top: 1.15rem; }
-  .home-hero .ticks { display: none; }
+  .home-hero .ticks { display: flex; flex-wrap: wrap; gap: .15rem 1rem; margin-top: 1rem; padding-top: .8rem; font-size: var(--fs-label); }
   .ai-bar { padding-inline: .2rem; }
   .ai-pick button { padding: 0 .55rem; }
   .ai-pick button::after { left: .55rem; right: .55rem; }
