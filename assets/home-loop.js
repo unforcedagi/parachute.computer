@@ -18,7 +18,7 @@
       it: "Done. “Ask Maya about hosting” is ticked off.", before: "landed", after: "done" }
   ];
   // The chat keeps the height of its tallest scene, at any width: each scene is also laid out unseen in the same
-  // place, so nothing below moves when the scene changes.
+  // place, so nothing below moves when the scene changes. (When nothing may move, these copies are the thread that shows.)
   var live = stage.querySelector(".scene"), sizers = [];
   scenes.forEach(function (s) {
     var sizer = live.cloneNode(true);

@@ -61,7 +61,8 @@ const who = (page) => page.locator(".stage .scene:not(.sizer) .who").innerText()
 // even though they all show the same thing").
 const aiSelectors = (page) => page.evaluate(() => {
   const AI = /claude|chatgpt|gpt|openai|gemini|local model|ollama|llama|mistral|grok|copilot/i;
-  const controls = 'button, select, option, input, summary, [role="tab"], [role="radio"], [role="option"], [role="switch"], [role="menuitem"], [role="button"], [aria-pressed], [aria-selected], [aria-controls]';
+  // a link inside the stage counts too (names that jump to a turn would be links or buttons), and anything marked data-ai
+  const controls = '.stage a, [data-ai], [onclick], button, select, option, input, summary, [role="tab"], [role="radio"], [role="option"], [role="switch"], [role="menuitem"], [role="button"], [aria-pressed], [aria-selected], [aria-controls]';
   const named = [...document.querySelectorAll(controls)].filter((el) => AI.test([el.textContent, el.getAttribute("aria-label"), el.value, el.getAttribute("data-ai")].join(" ")));
   const groups = [...document.querySelectorAll('[role="tablist"], [role="radiogroup"], .ai-pick')];
   return [...named, ...groups].map((el) => `<${el.tagName.toLowerCase()}> ${(el.textContent || el.className).trim().slice(0, 40)}`);
@@ -93,8 +94,9 @@ await check("home: no AI selectors: one view, and Pause is the stage's only cont
     if (opts.javaScriptEnabled !== false) await page.waitForTimeout(1500);
     const found = await aiSelectors(page);
     expect(!found.length, `the home page has a control named after an AI (${JSON.stringify(opts)}): ${found.join("; ")}`);
-    const inStage = await page.locator(".stage").locator('button, a[href="#"], [tabindex], select, input, summary').evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") || el.textContent.trim()));
-    expect(inStage.every((n) => n === "Pause" || n === "Play"), `the stage has a control besides Pause: ${inStage.join(", ")}`);
+    const inStage = await page.locator(".stage").locator('button, a, [tabindex], [onclick], select, input, summary').evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") || el.textContent.trim()));
+    // the one link is the caption's, to how far each AI is tested
+    expect(inStage.every((n) => n === "Pause" || n === "Play" || n === "How far each AI is tested"), `the stage has a control besides Pause: ${inStage.join(", ")}`);
     await close();
   }
 });
