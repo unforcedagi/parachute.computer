@@ -1,0 +1,19 @@
+{
+  "client_id": "https://unforcedagi.github.io/parachute.computer/techne/probe/setup.json",
+  "client_name": "Parachute (staging setup)",
+  "client_uri": "https://unforcedagi.github.io/parachute.computer/",
+  "application_type": "native",
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "redirect_uris": [
+    "io.github.unforcedagi:/techne/callback"
+  ],
+  "scope": "atproto rpc:pub.techne.draft.identity.createCollective?aud=did:plc:3kq2zbktb5riq7mof3noi5n7%23atproto_appview",
+  "token_endpoint_auth_method": "none",
+  "dpop_bound_access_tokens": true
+}
